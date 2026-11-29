@@ -30,7 +30,7 @@ public final class SuggestHelper {
         }
 
         try {
-            List<String> suggestions = completers[idx].apply(Pair.of(invocation.source(), args[idx].trim()));
+            List<String> suggestions = completers[idx].apply(Pair.of(invocation.source(), args[idx]));
             return CompletableFuture.completedFuture(suggestions);
         } catch (Exception ex) {
             return CompletableFuture.completedFuture(List.of());

@@ -31,7 +31,7 @@ public class Detectables {
 
     public static List<String> detectablePlayersStrings(ProxyServer proxyServer, CommandSource source,
             String currentlyComplete) {
-        if (currentlyComplete.length() == 0) {
+        if (currentlyComplete.isBlank()) {
             detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername()).toList();
         }
 
@@ -57,7 +57,7 @@ public class Detectables {
 
     public static List<String> detectableServersStrings(ProxyServer proxyServer, CommandSource source,
             String currentlyComplete) {
-        if (currentlyComplete.length() == 0) {
+        if (currentlyComplete.isBlank()) {
             return detectableServers(proxyServer, source).stream().map(server -> server.getServerInfo().getName())
                     .toList();
         }
