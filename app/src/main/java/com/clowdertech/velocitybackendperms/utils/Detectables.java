@@ -31,6 +31,10 @@ public class Detectables {
 
     public static List<String> detectablePlayersStrings(ProxyServer proxyServer, CommandSource source,
             String currentlyComplete) {
+        if (currentlyComplete.length() == 0) {
+            detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername()).toList();
+        }
+
         return detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername())
                 .filter(name -> name.toLowerCase().startsWith(currentlyComplete.toLowerCase())).toList();
     }
@@ -53,6 +57,11 @@ public class Detectables {
 
     public static List<String> detectableServersStrings(ProxyServer proxyServer, CommandSource source,
             String currentlyComplete) {
+        if (currentlyComplete.length() == 0) {
+            return detectableServers(proxyServer, source).stream().map(server -> server.getServerInfo().getName())
+                    .toList();
+        }
+
         return detectableServers(proxyServer, source).stream().map(server -> server.getServerInfo().getName())
                 .filter(name -> name.toLowerCase().startsWith(currentlyComplete.toLowerCase())).toList();
     }
