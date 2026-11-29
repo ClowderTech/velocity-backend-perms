@@ -24,13 +24,16 @@ public final class SuggestHelper {
                 ? 0
                 : argCount - 1;
 
+        String current = (idx >= 0 && idx < argCount) ? args[idx] : "";
+
+        // No completer registered for this index -> nothing to suggest
         if (idx < 0 || idx >= completers.length) {
-            // No completer provided for this index
             return CompletableFuture.completedFuture(List.of());
         }
 
         try {
-            List<String> suggestions = completers[idx].apply(Pair.of(invocation.source(), args[idx]));
+            List<String> suggestions = completers[idx]
+                    .apply(Pair.of(invocation.source(), current));
             return CompletableFuture.completedFuture(suggestions);
         } catch (Exception ex) {
             return CompletableFuture.completedFuture(List.of());
