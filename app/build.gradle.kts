@@ -1,3 +1,6 @@
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermission
+
 plugins {
     java
     id("com.gradleup.shadow") version "9.6.1"
@@ -5,7 +8,7 @@ plugins {
 
 group = "com.clowdertech"
 
-version = "1.1.7"
+version = "1.1.8"
 
 repositories {
     mavenCentral()
@@ -24,31 +27,43 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.velocitypowered:velocity-api:4.1.0-SNAPSHOT")
-    annotationProcessor("com.velocitypowered:velocity-api:4.1.0-SNAPSHOT")
+    compileOnly("com.velocitypowered:velocity-api:4.3.2-SNAPSHOT")
+    annotationProcessor("com.velocitypowered:velocity-api:4.3.2-SNAPSHOT")
     compileOnly("net.luckperms:api:5.5")
-    testImplementation("org.junit.jupiter:junit-jupiter:6.0.3")
-    compileOnly("com.mojang:brigadier:1.0.18")
     implementation("org.reflections:reflections:0.10.2")
+    implementation("io.arxila.javatuples:javatuples:2.0.1")
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-tasks.withType<Test> { useJUnitPlatform() }
-
-tasks {
-    // Configure the shadowJar task:
-    named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
-        archiveBaseName.set("velocity-backend-perms")
-        archiveVersion.set("")
-        archiveClassifier.set("")
-        mergeServiceFiles() // merges META‑INF/services if needed
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        manifest { attributes["Main-Class"] = "com.clowdertech.velocitybackendperms.Main" }
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
+tasks.shadowJar {
+    archiveBaseName.set("cease-craft-plugin")
+    archiveVersion.set("")
+    archiveClassifier.set("")
+    mergeServiceFiles()
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest { 
+        attributes["Main-Class"] = "com.clowdertech.ceasecraftplugin.Main"
+    }
+}
+
+tasks.withType<AbstractArchiveTask>().configureEach {
+  isPreserveFileTimestamps = false
+  isReproducibleFileOrder = true
+
+  eachFile {
+    permissions {
+      val isExec =
+        Files.getPosixFilePermissions(file.toPath()).contains(PosixFilePermission.OWNER_EXECUTE)
+      unix(if (isExec) "755" else "644")
+    }
+  }
+  dirPermissions { unix("755") }
+}
+
 tasks.named("build") { dependsOn("shadowJar") }
+

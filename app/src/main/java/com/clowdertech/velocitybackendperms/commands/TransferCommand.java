@@ -112,7 +112,7 @@ public final class TransferCommand implements SimpleCommand {
     @Override
     public CompletableFuture<List<String>> suggestAsync(final Invocation invocation) {
         return SuggestHelper.execute(invocation,
-                inv -> Detectables.detectablePlayersStrings(proxyServer, (Player) inv.source()),
-                inv -> Detectables.detectableServersStrings(proxyServer, (Player) inv.source()));
+                inv -> Detectables.detectablePlayersStrings(proxyServer, inv.value0(), inv.value1()),
+                inv -> Detectables.detectableServersStrings(proxyServer, inv.value0(), inv.value1()));
     }
 }

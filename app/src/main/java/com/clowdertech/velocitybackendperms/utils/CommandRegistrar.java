@@ -47,8 +47,7 @@ public class CommandRegistrar {
         // 1. Scan for all subtypes of SimpleCommand under our package
         Reflections reflections = new Reflections(
                 new ConfigurationBuilder()
-                    .forPackage(basePackage)
-        );
+                        .forPackage(basePackage));
         Set<Class<? extends SimpleCommand>> cmdClasses = reflections.getSubTypesOf(SimpleCommand.class);
 
         for (Class<? extends SimpleCommand> cmdClass : cmdClasses) {
@@ -74,7 +73,7 @@ public class CommandRegistrar {
 
                 logger.info("Registered command: {}", meta.getAliases().stream().toList().get(0));
             } catch (NoSuchFieldException e) {
-                logger.warn("Skipping {} – no public CommandMeta field", cmdClass.getName());
+                logger.warn("Skipping {} - no public CommandMeta field", cmdClass.getName());
             } catch (Exception e) {
                 logger.error("Failed to register command {}", cmdClass.getName(), e);
             }

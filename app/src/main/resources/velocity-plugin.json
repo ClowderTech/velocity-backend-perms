@@ -1,7 +1,7 @@
 {
 	"id": "velocity-backend-perms",
-	"name": "VelocityBackendPerms",
-	"version": "1.1.7",
+	"name": "Velocity Backend Perms",
+	"version": "1.1.8",
 	"authors": [
 		"MrScarySpaceCat"
 	],
@@ -11,6 +11,5 @@
 			"optional": true
 		}
 	],
-	"main": "com.clowdertech.velocitybackendperms.Main",
-	"apiVersion": "3"
+	"main": "com.clowdertech.velocitybackendperms.Main"
 }

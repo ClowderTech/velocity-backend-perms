@@ -2,7 +2,6 @@ package com.clowdertech.velocitybackendperms.utils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.WeakHashMap;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.permission.Tristate;
@@ -14,48 +13,47 @@ public class Detectables {
     public static List<Player> detectablePlayers(ProxyServer proxyServer, CommandSource source) {
         List<Player> players = new ArrayList<Player>();
 
-        WeakHashMap<Player, RegisteredServer> connectionMap = new WeakHashMap<Player, RegisteredServer>();
-
-        proxyServer.getAllServers().forEach(server -> {
-            server.getPlayersConnected().forEach(player -> {
-                connectionMap.put(player, server);
-            });
-        });
-
-        connectionMap.forEach((player, server) -> {
-            if (source.getPermissionValue("velocity.server."
-                    + server.getServerInfo().getName()) != Tristate.FALSE) {
-                players.add(player);
-            } else if (source instanceof Player && player.getUniqueId() == ((Player) source).getUniqueId()) {
-                players.add(player);
+        for (RegisteredServer server : proxyServer.getAllServers()) {
+            for (Player player : server.getPlayersConnected()) {
+                if (source.getPermissionValue("velocity.server."
+                        + server.getServerInfo().getName()) != Tristate.FALSE) {
+                    players.add(player);
+                } else if (source instanceof Player && player.getUniqueId() == ((Player) source).getUniqueId()) {
+                    players.add(player);
+                } else {
+                    continue;
+                }
             }
-
-            return;
-        });
+        }
 
         return players;
     }
 
-    public static List<String> detectablePlayersStrings(ProxyServer proxyServer, CommandSource source) {
-        return detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername()).toList();
+    public static List<String> detectablePlayersStrings(ProxyServer proxyServer, CommandSource source,
+            String currentlyComplete) {
+        return detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername())
+                .filter(name -> name.toLowerCase().startsWith(currentlyComplete.toLowerCase())).toList();
     }
 
     public static List<RegisteredServer> detectableServers(ProxyServer proxyServer, CommandSource source) {
         List<RegisteredServer> servers = new ArrayList<RegisteredServer>();
 
-        proxyServer.getAllServers().forEach(server -> {
+        for (RegisteredServer server : proxyServer.getAllServers()) {
             if (source.getPermissionValue("velocity.server."
-                    + server.getServerInfo().getName()) == Tristate.FALSE) {
-                return;
+                    + server.getServerInfo().getName()) != Tristate.FALSE) {
+                servers.add(server);
             }
 
-            servers.add(server);
-        });
+            continue;
+        }
+        ;
 
         return servers;
     }
 
-    public static List<String> detectableServersStrings(ProxyServer proxyServer, CommandSource source) {
-        return detectableServers(proxyServer, source).stream().map(server -> server.getServerInfo().getName()).toList();
+    public static List<String> detectableServersStrings(ProxyServer proxyServer, CommandSource source,
+            String currentlyComplete) {
+        return detectableServers(proxyServer, source).stream().map(server -> server.getServerInfo().getName())
+                .filter(name -> name.toLowerCase().startsWith(currentlyComplete.toLowerCase())).toList();
     }
 }

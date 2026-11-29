@@ -76,6 +76,6 @@ public final class ConnectCommand implements SimpleCommand {
     @Override
     public CompletableFuture<List<String>> suggestAsync(final Invocation invocation) {
         return SuggestHelper.execute(invocation,
-                inv -> Detectables.detectableServersStrings(proxyServer, (Player) inv.source()));
+                inv -> Detectables.detectableServersStrings(proxyServer, (Player) inv.value0(), inv.value1()));
     }
 }
