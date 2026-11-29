@@ -41,13 +41,13 @@ java {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("cease-craft-plugin")
+    archiveBaseName.set("velocity-backend-perms")
     archiveVersion.set("")
     archiveClassifier.set("")
     mergeServiceFiles()
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest { 
-        attributes["Main-Class"] = "com.clowdertech.ceasecraftplugin.Main"
+        attributes["Main-Class"] = "com.clowdertech.velocitybackendperms.Main"
     }
 }
 
