@@ -1,6 +1,8 @@
 package com.clowdertech.velocitybackendperms.commands;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import com.clowdertech.velocitybackendperms.Main;
@@ -36,14 +38,20 @@ public final class TransferCommand implements SimpleCommand {
         // Get the arguments after the command alias
         String[] args = invocation.arguments();
 
-        if (proxyServer.getPlayer(args[0]).isEmpty()) {
+        if (args.length > 2 || args.length < 1) {
+            source.sendMessage(Component.text("Usage: /transfer <player> <server>", NamedTextColor.RED));
+            return;
+        }
+
+        Optional<Player> tPlayerPossible = proxyServer.getPlayer(args[0]);
+        if (tPlayerPossible.isEmpty()) {
             source.sendMessage(Component.text(
                     "Specified player does not exist or is not online. Maybe you typed their username wrong?",
                     NamedTextColor.RED));
             return;
         }
-
-        Player tPlayer = proxyServer.getPlayer(args[0]).get();
+        Player tPlayer = tPlayerPossible.get();
+        UUID tPlayerUuid = tPlayer.getUniqueId();
 
         if (!Detectables.detectablePlayers(proxyServer, source).contains(tPlayer)) {
             source.sendMessage(
@@ -52,14 +60,14 @@ public final class TransferCommand implements SimpleCommand {
             return;
         }
 
-        if (proxyServer.getServer(args[1]).isEmpty()) {
+        Optional<RegisteredServer> possibleServer = proxyServer.getServer(args[1]);
+        if (possibleServer.isEmpty()) {
             source.sendMessage(Component.text(
                     "Specified server does not exist. Maybe you typed its name wrong?",
                     NamedTextColor.RED));
             return;
         }
-
-        RegisteredServer server = proxyServer.getServer(args[1]).get();
+        RegisteredServer server = possibleServer.get();
 
         if (!Detectables.detectableServers(proxyServer, source).contains(server)) {
             source.sendMessage(
@@ -68,7 +76,7 @@ public final class TransferCommand implements SimpleCommand {
             return;
         }
 
-        plugin.transferMap.add(tPlayer);
+        plugin.transferMap.add(tPlayerUuid);
 
         tPlayer.createConnectionRequest(server).connectWithIndication().thenAcceptAsync(indication -> {
             if (indication) {
@@ -79,6 +87,7 @@ public final class TransferCommand implements SimpleCommand {
                         Component.text("You were transferred to another server",
                                 NamedTextColor.GRAY));
             } else {
+                plugin.transferMap.remove(tPlayerUuid);
                 source.sendMessage(
                         Component.text("Transfer was unsuccessful",
                                 NamedTextColor.RED));

@@ -7,8 +7,7 @@ plugins {
 }
 
 group = "com.clowdertech"
-
-version = "1.1.12"
+version = property("pluginVersion").toString()
 
 repositories {
     mavenCentral()
@@ -51,18 +50,25 @@ tasks.shadowJar {
     }
 }
 
-tasks.withType<AbstractArchiveTask>().configureEach {
-  isPreserveFileTimestamps = false
-  isReproducibleFileOrder = true
-
-  eachFile {
-    permissions {
-      val isExec =
-        Files.getPosixFilePermissions(file.toPath()).contains(PosixFilePermission.OWNER_EXECUTE)
-      unix(if (isExec) "755" else "644")
+tasks.processResources {
+    inputs.property("version", project.version)
+    filesMatching("velocity-plugin.json") {
+        expand("version" to project.version)
     }
-  }
-  dirPermissions { unix("755") }
+}
+
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+
+    eachFile {
+        permissions {
+        val isExec =
+            Files.getPosixFilePermissions(file.toPath()).contains(PosixFilePermission.OWNER_EXECUTE)
+        unix(if (isExec) "755" else "644")
+        }
+    }
+    dirPermissions { unix("755") }
 }
 
 tasks.named("build") { dependsOn("shadowJar") }

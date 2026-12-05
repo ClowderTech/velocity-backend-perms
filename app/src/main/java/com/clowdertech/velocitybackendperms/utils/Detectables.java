@@ -18,7 +18,7 @@ public class Detectables {
                 if (source.getPermissionValue("velocity.server."
                         + server.getServerInfo().getName()) != Tristate.FALSE) {
                     players.add(player);
-                } else if (source instanceof Player && player.getUniqueId() == ((Player) source).getUniqueId()) {
+                } else if (source instanceof Player && player.getUniqueId().equals(((Player) source).getUniqueId())) {
                     players.add(player);
                 } else {
                     continue;
@@ -32,7 +32,8 @@ public class Detectables {
     public static List<String> detectablePlayersStrings(ProxyServer proxyServer, CommandSource source,
             String currentlyComplete) {
         if (currentlyComplete.isBlank()) {
-            detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername()).toList();
+            return detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername())
+                    .toList();
         }
 
         return detectablePlayers(proxyServer, (Player) source).stream().map(player -> player.getUsername())

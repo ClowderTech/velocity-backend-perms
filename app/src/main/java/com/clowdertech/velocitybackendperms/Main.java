@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.ServerPreConnectEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
-import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -16,17 +15,17 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-@Plugin(id = "velocity-backend-perms", name = "VelocityBackendPerms", version = "1.1.12", description = "Gates backend server access via LuckPerms", authors = {
-        "MrScarySpaceCat" })
 public class Main {
 
+    public static final String SERVER_PERM_PREFIX = "velocity.server.";
     private final ProxyServer server;
     private final Logger logger;
     private final Path dataDirectory;
-    public final List<Player> transferMap = new ArrayList<>();
+    public final Set<UUID> transferMap = ConcurrentHashMap.newKeySet();
 
     @Inject
     public Main(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
@@ -50,16 +49,17 @@ public class Main {
     @Subscribe
     public void onServerPreConnect(ServerPreConnectEvent event) {
         Player player = event.getPlayer();
+        UUID playerUuid = player.getUniqueId();
         RegisteredServer target = event.getResult().getServer().orElse(null);
         if (target == null) {
             return;
         }
 
-        String node = "velocity.server." + target.getServerInfo().getName();
+        String node = SERVER_PERM_PREFIX + target.getServerInfo().getName();
         Tristate outcome = player.getPermissionValue(node);
 
         // Only block on explicit FALSE; UNDEFINED → allow
-        if (outcome == Tristate.FALSE && !transferMap.contains(player)) {
+        if (outcome == Tristate.FALSE && !transferMap.contains(playerUuid)) {
             player.disconnect(
                     Component.text("You lack permission to join this server.", NamedTextColor.RED));
             event.setResult(ServerPreConnectEvent.ServerResult.denied());
@@ -68,8 +68,8 @@ public class Main {
                     target.getServerInfo().getName(),
                     node);
         } else {
-            if (transferMap.contains(player)) {
-                transferMap.remove(player);
+            if (transferMap.contains(playerUuid)) {
+                transferMap.remove(playerUuid);
             }
             logger.trace("Allowed {} → {} (node {} = {})",
                     player.getUsername(),
